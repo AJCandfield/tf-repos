@@ -3,7 +3,7 @@ include "root" {
 }
 
 terraform {
-  source = "git::https://github.com/AJCandfield/tf-modules.git//modules/github/repository?ref=d97cf8cae8f50714b2f35e580914e7e195c10237"
+  source = "git::https://github.com/AJCandfield/tf-modules.git//modules/github/repository?ref=42e0ec2848629991c47f481348c59cb65f97b8fd"
 }
 
 inputs = {
