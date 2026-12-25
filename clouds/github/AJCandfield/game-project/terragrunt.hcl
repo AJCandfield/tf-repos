@@ -12,4 +12,7 @@ inputs = {
   visibility   = "private"
   has_issues   = true
   has_projects = true
+
+  secret_scanning                 = false
+  secret_scanning_push_protection = false
 }
