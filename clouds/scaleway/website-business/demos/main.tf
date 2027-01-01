@@ -22,7 +22,14 @@ resource "scaleway_container_namespace" "demos" {
   name = "website-business-demos"
 }
 
-# Static pages with invented data: no secrets, no database.
+# Easy to type on a phone. To change it: terragrunt apply -replace=random_password.demos
+resource "random_password" "demos" {
+  length  = 12
+  upper   = false
+  special = false
+}
+
+# Static pages with invented data: the only secret is the password that opens them.
 resource "scaleway_container" "demos" {
   name                   = "demos"
   namespace_id           = scaleway_container_namespace.demos.id
@@ -36,6 +43,10 @@ resource "scaleway_container" "demos" {
   memory_limit_bytes = 128000000
   min_scale          = 1
   max_scale          = 1
+
+  secret_environment_variables = {
+    DEMO_PASSWORD = random_password.demos.result
+  }
 }
 
 resource "scaleway_container_domain" "demos" {
@@ -43,6 +54,12 @@ resource "scaleway_container_domain" "demos" {
 
   container_id = scaleway_container.demos.id
   hostname     = var.hostname
+}
+
+output "password" {
+  description = "Password of the demos. The user name is demo."
+  value       = random_password.demos.result
+  sensitive   = true
 }
 
 output "address" {
