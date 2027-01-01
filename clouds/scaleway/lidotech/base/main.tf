@@ -42,6 +42,10 @@ resource "scaleway_iam_api_key" "server" {
   application_id     = scaleway_iam_application.server.id
   default_project_id = var.project_id
   description        = "Password of the admin console's server for its database"
+
+  # A year is what Scaleway gives. Before this day set a later one, then apply here and in ../admin-console:
+  # the console cannot reach its data with an expired key.
+  expires_at = "2028-01-01T18:55:30Z"
 }
 
 output "registry" {
