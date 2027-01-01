@@ -46,6 +46,8 @@ resource "scaleway_container" "admin_console" {
     PUBLIC_ORIGIN    = "https://${local.host}"
     CLIENT_IP_HEADER = "X-Real-IP"
     RUN_DAILY        = "true"
+    # Only its form is let in.
+    FORM_ORIGIN = "https://www.${local.domain}"
   }
 
   secret_environment_variables = {
