@@ -33,16 +33,20 @@ variable "image_tag" {
 locals {
   domain = "lidotech.it"
   host   = "console.${local.domain}"
+  # Beside its database, which exists only there: a page asks it several questions.
+  region = "fr-par"
 }
 
 resource "scaleway_container_namespace" "admin_console" {
   name       = "lidotech-admin-console"
   project_id = var.project_id
+  region     = local.region
 }
 
 # Anyone can reach the sign-in page. Everything after it is for the accounts in its own database.
 resource "scaleway_container" "admin_console" {
   name                   = "admin-console"
+  region                 = local.region
   namespace_id           = scaleway_container_namespace.admin_console.id
   image                  = "${var.registry}/admin-console:${var.image_tag}"
   port                   = 8080
@@ -73,6 +77,7 @@ resource "scaleway_container" "admin_console" {
 
 # Any request wakes the server, which then does the work of the day by itself.
 resource "scaleway_container_cron" "daily" {
+  region       = local.region
   container_id = scaleway_container.admin_console.id
   schedule     = "15 6 * * *"
   args         = jsonencode({})
@@ -87,6 +92,7 @@ resource "scaleway_domain_record" "console" {
 }
 
 resource "scaleway_container_domain" "console" {
+  region       = local.region
   container_id = scaleway_container.admin_console.id
   hostname     = local.host
 
