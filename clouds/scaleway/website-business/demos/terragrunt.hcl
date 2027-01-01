@@ -15,7 +15,7 @@ inputs = {
   registry = dependency.registry.outputs.endpoint
 
   # The commit of website-business that the image was built from.
-  image_tag = "48e54dda5f9e"
+  image_tag = "761108011026"
 
   # Such as "demo.example.com", once its CNAME points to the address in the outputs.
   hostname = ""
