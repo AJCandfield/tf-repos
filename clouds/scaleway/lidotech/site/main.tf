@@ -57,3 +57,8 @@ resource "scaleway_object" "site" {
 output "address" {
   value = "https://${scaleway_object_bucket_website_configuration.site.website_endpoint}"
 }
+
+output "project_id" {
+  description = "The project that the admin console shares with the site."
+  value       = scaleway_account_project.lidotech.id
+}
