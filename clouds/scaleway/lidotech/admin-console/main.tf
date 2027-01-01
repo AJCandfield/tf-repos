@@ -12,6 +12,12 @@ variable "database_url" {
   sensitive   = true
 }
 
+variable "mail" {
+  description = "How to send e-mails."
+  type        = object({ host = string, port = number, user = string, password = string, from = string })
+  sensitive   = true
+}
+
 variable "image_tag" {
   type = string
 }
@@ -46,10 +52,17 @@ resource "scaleway_container" "admin_console" {
     PUBLIC_ORIGIN    = "https://${local.host}"
     CLIENT_IP_HEADER = "X-Real-IP"
     RUN_DAILY        = "true"
+    # Only its form is let in.
+    FORM_ORIGIN = "https://www.${local.domain}"
+    SMTP_HOST   = nonsensitive(var.mail.host)
+    SMTP_PORT   = nonsensitive(var.mail.port)
+    SMTP_USER   = nonsensitive(var.mail.user)
+    SMTP_FROM   = nonsensitive(var.mail.from)
   }
 
   secret_environment_variables = {
-    DATABASE_URL = var.database_url
+    DATABASE_URL  = var.database_url
+    SMTP_PASSWORD = var.mail.password
   }
 }
 

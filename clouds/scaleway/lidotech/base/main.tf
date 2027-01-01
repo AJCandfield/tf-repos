@@ -22,10 +22,10 @@ resource "scaleway_sdb_sql_database" "admin_console" {
   }
 }
 
-# The server's own login: it reads and writes rows, and cannot change the tables or anything else.
+# The server's own login: it reads and writes rows and sends e-mails. It cannot change the tables or anything else.
 resource "scaleway_iam_application" "server" {
   name        = "lidotech-admin-console"
-  description = "The admin console's server, for its database only"
+  description = "The admin console's server, for its database and its e-mails"
 }
 
 resource "scaleway_iam_policy" "server" {
@@ -34,7 +34,7 @@ resource "scaleway_iam_policy" "server" {
 
   rule {
     project_ids          = [var.project_id]
-    permission_set_names = ["ServerlessSQLDatabaseDataReadWrite"]
+    permission_set_names = ["ServerlessSQLDatabaseDataReadWrite", "TransactionalEmailEmailSmtpCreate"]
   }
 }
 
@@ -60,5 +60,17 @@ output "database_url" {
     regex("//(?:[^@/]*@)?([^:/?]+)", scaleway_sdb_sql_database.admin_console.endpoint)[0],
     scaleway_sdb_sql_database.admin_console.name,
   )
+  sensitive = true
+}
+
+output "mail" {
+  description = "How the server sends e-mails."
+  value = {
+    host     = scaleway_tem_domain.mail.smtp_host
+    port     = scaleway_tem_domain.mail.smtp_port
+    user     = scaleway_tem_domain.mail.smtps_auth_user
+    password = scaleway_iam_api_key.server.secret_key
+    from     = "LidoTech <avvisi@${local.mail_domain}>"
+  }
   sensitive = true
 }
