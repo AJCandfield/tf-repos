@@ -12,6 +12,20 @@ variable "database_url" {
   sensitive   = true
 }
 
+variable "google" {
+  description = "The OAuth client that the staff sign in with, as Google's file gives it."
+  type = object({
+    client_id     = string
+    client_secret = string
+  })
+  sensitive = true
+
+  validation {
+    condition     = var.google.client_id != "" && var.google.client_secret != ""
+    error_message = "Google's file is missing: ~/.admin-console/google.json."
+  }
+}
+
 variable "image_tag" {
   type = string
 }
@@ -26,7 +40,7 @@ resource "scaleway_container_namespace" "admin_console" {
   project_id = var.project_id
 }
 
-# Anyone can reach the sign-in page. Everything after it asks for the owner's e-mail and password.
+# Anyone can reach the sign-in page. Everything after it is for the accounts in its own database.
 resource "scaleway_container" "admin_console" {
   name                   = "admin-console"
   namespace_id           = scaleway_container_namespace.admin_console.id
@@ -51,7 +65,9 @@ resource "scaleway_container" "admin_console" {
   }
 
   secret_environment_variables = {
-    DATABASE_URL = var.database_url
+    DATABASE_URL         = var.database_url
+    GOOGLE_CLIENT_ID     = var.google.client_id
+    GOOGLE_CLIENT_SECRET = var.google.client_secret
   }
 }
 
