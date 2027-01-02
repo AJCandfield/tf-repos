@@ -76,6 +76,32 @@ resource "scaleway_container" "admin_console" {
 }
 
 # Any request wakes the server, which then does the work of the day by itself.
+# Can only ask the AI models of this project for an answer. What it may spend in a month is limited
+# by the server: Scaleway has alerts, and no limit.
+resource "scaleway_iam_application" "ai" {
+  name        = "lidotech-ai"
+  description = "Asks the AI models, for the console and the site's chat"
+}
+
+resource "scaleway_iam_policy" "ai" {
+  name           = "lidotech-ai"
+  application_id = scaleway_iam_application.ai.id
+
+  rule {
+    project_ids          = [var.project_id]
+    permission_set_names = ["GenerativeApisModelAccess"]
+  }
+}
+
+resource "scaleway_iam_api_key" "ai" {
+  application_id     = scaleway_iam_application.ai.id
+  default_project_id = var.project_id
+  description        = "The admin console's server"
+
+  # The same day as the database key in ../base: renew them together.
+  expires_at = "2028-01-01T18:55:30Z"
+}
+
 resource "scaleway_container_cron" "daily" {
   region       = local.region
   container_id = scaleway_container.admin_console.id
@@ -101,4 +127,10 @@ resource "scaleway_container_domain" "console" {
 
 output "address" {
   value = "https://${local.host}/admin-console/"
+}
+
+output "ai_key" {
+  description = "To try the models from a computer."
+  value       = scaleway_iam_api_key.ai.secret_key
+  sensitive   = true
 }
