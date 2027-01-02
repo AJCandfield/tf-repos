@@ -7,6 +7,7 @@ resource "scaleway_registry_namespace" "lidotech" {
   name        = "ajc-lidotech"
   description = "Images of the admin console"
   project_id  = var.project_id
+  region      = "fr-par"
 }
 
 # Real customers' data. It sleeps when unused, and exists only in Paris. Scaleway keeps its daily copies for a week.

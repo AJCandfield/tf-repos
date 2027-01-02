@@ -22,10 +22,14 @@ dependency "base" {
 }
 
 inputs = {
+  # The file that Google gives for the OAuth client. It never enters this repository:
+  # without it the code can be checked, and a plan is refused.
+  google = try(jsondecode(file("${get_env("HOME")}/.admin-console/google.json")).web, { client_id = "", client_secret = "" })
+
   project_id   = dependency.site.outputs.project_id
   registry     = dependency.base.outputs.registry
   database_url = dependency.base.outputs.database_url
 
   # The commit of website-business that "just admin-console-online image" was run on.
-  image_tag = "ded64aab3fa2"
+  image_tag = "6704697cc9eb"
 }
