@@ -64,18 +64,19 @@ resource "scaleway_container" "admin_console" {
     PUBLIC_ORIGIN    = "https://${local.host}"
     CLIENT_IP_HEADER = "X-Real-IP"
     RUN_DAILY        = "true"
-    # Only its form is let in.
+    # Only its form and its chat are let in.
     FORM_ORIGIN = "https://www.${local.domain}"
+    AI_URL      = "https://api.scaleway.ai/${var.project_id}/v1"
   }
 
   secret_environment_variables = {
+    AI_KEY               = scaleway_iam_api_key.ai.secret_key
     DATABASE_URL         = var.database_url
     GOOGLE_CLIENT_ID     = var.google.client_id
     GOOGLE_CLIENT_SECRET = var.google.client_secret
   }
 }
 
-# Any request wakes the server, which then does the work of the day by itself.
 # Can only ask the AI models of this project for an answer. What it may spend in a month is limited
 # by the server: Scaleway has alerts, and no limit.
 resource "scaleway_iam_application" "ai" {
@@ -102,6 +103,7 @@ resource "scaleway_iam_api_key" "ai" {
   expires_at = "2028-01-01T18:55:30Z"
 }
 
+# Any request wakes the server, which then does the work of the day by itself.
 resource "scaleway_container_cron" "daily" {
   region       = local.region
   container_id = scaleway_container.admin_console.id
@@ -127,10 +129,4 @@ resource "scaleway_container_domain" "console" {
 
 output "address" {
   value = "https://${local.host}/admin-console/"
-}
-
-output "ai_key" {
-  description = "To try the models from a computer."
-  value       = scaleway_iam_api_key.ai.secret_key
-  sensitive   = true
 }
