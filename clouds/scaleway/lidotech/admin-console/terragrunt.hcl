@@ -31,5 +31,5 @@ inputs = {
   database_url = dependency.base.outputs.database_url
 
   # The commit of website-business that "just admin-console-online image" was run on.
-  image_tag = "4045cd27e1fa"
+  image_tag = "cd3bb3c217ec"
 }
